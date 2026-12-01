@@ -1,0 +1,44 @@
+{
+  "easycom": {
+    "autoscan": true
+  },
+  "pages": [
+    { "path": "pages/index/index", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/cart/cart", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/order/list", "style": { "navigationStyle": "custom", "enablePullDownRefresh": true } },
+    { "path": "pages/mine/mine", "style": { "navigationStyle": "custom", "enablePullDownRefresh": true } },
+    { "path": "pages/product/detail", "style": { "navigationBarTitleText": "" } },
+    { "path": "pages/order/confirm", "style": { "navigationBarTitleText": "确认订单" } },
+    { "path": "pages/order/detail", "style": { "navigationBarTitleText": "订单详情", "enablePullDownRefresh": true } },
+    { "path": "pages/order/transfer", "style": { "navigationBarTitleText": "对公转账" } },
+    { "path": "pages/address/list", "style": { "navigationBarTitleText": "收货地址" } },
+    { "path": "pages/address/edit", "style": { "navigationBarTitleText": "编辑地址" } },
+    { "path": "pages/profile/edit", "style": { "navigationBarTitleText": "个人资料" } },
+    { "path": "pages/driver/index", "style": { "navigationBarTitleText": "司机工作台", "enablePullDownRefresh": true } },
+    { "path": "pages/driver/entry", "style": { "navigationBarTitleText": "发货单" } },
+    { "path": "pages/driver/task", "style": { "navigationBarTitleText": "运输任务", "enablePullDownRefresh": true } },
+    { "path": "pages/driver/sign", "style": { "navigationBarTitleText": "签收" } },
+    { "path": "pages/sign/index", "style": { "navigationBarTitleText": "确认收货" } }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "馒小皖",
+    "navigationBarBackgroundColor": "#F2F2F7",
+    "backgroundColor": "#F2F2F7",
+    "backgroundColorTop": "#F2F2F7",
+    "backgroundColorBottom": "#F2F2F7",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#8E8E93",
+    "selectedColor": "#FF9500",
+    "backgroundColor": "#F9F9F9",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "订货", "iconPath": "static/tab/home.png", "selectedIconPath": "static/tab/home-active.png" },
+      { "pagePath": "pages/cart/cart", "text": "购物车", "iconPath": "static/tab/cart.png", "selectedIconPath": "static/tab/cart-active.png" },
+      { "pagePath": "pages/order/list", "text": "订单", "iconPath": "static/tab/order.png", "selectedIconPath": "static/tab/order-active.png" },
+      { "pagePath": "pages/mine/mine", "text": "我的", "iconPath": "static/tab/mine.png", "selectedIconPath": "static/tab/mine-active.png" }
+    ]
+  }
+}

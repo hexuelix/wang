@@ -1,0 +1,27 @@
+{
+  "name": "manxiaowan-admin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run check-node --silent && vite",
+    "build": "npm run check-node --silent && vite build",
+    "preview": "vite preview",
+    "check-node": "node -e \"if (+process.versions.node.split('.')[0] < 18) { console.error('\\n需要 Node 18 及以上，当前是 ' + process.version + '。请先执行：nvm use\\n'); process.exit(1) }\""
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "axios": "^1.21.1",
+    "element-plus": "^2.14.9",
+    "vue": "^3.5.46",
+    "vue-router": "^4.6.5"
+  },
+  "devDependencies": {
+    "vite": "^5.4.21",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "sass": "^1.99.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
