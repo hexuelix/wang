@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..config import settings
 from ..db import get_db
 from ..models import Order, User
-from ..security import create_token, current_user, hash_password, verify_password
+from ..security import BACKEND_ROLES, create_token, current_user, hash_password, verify_password
 from ..services import wechat
 
 router = APIRouter(prefix="/api", tags=["登录与用户"])
@@ -86,7 +86,7 @@ class AdminLoginIn(BaseModel):
 
 @router.post("/admin/login", tags=["后台"])
 def admin_login(body: AdminLoginIn, db: Session = Depends(get_db)):
-    user = db.scalar(select(User).where(User.phone == body.phone, User.role.in_(["staff", "admin"])))
+    user = db.scalar(select(User).where(User.phone == body.phone, User.role.in_(BACKEND_ROLES)))
     if not user or not verify_password(body.password, user.password_hash):
         raise HTTPException(400, "账号或密码错误")
     if not user.is_active:
@@ -125,7 +125,7 @@ class PasswordIn(BaseModel):
 
 @router.put("/me/password", tags=["后台"])
 def set_password(body: PasswordIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    if user.role not in ("staff", "admin"):
+    if user.role not in BACKEND_ROLES:
         raise HTTPException(403, "无权限")
     if len(body.password) < 6:
         raise HTTPException(400, "密码至少 6 位")

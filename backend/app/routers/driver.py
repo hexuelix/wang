@@ -10,6 +10,7 @@ from ..db import get_db
 from ..models import Order, Shipment, ShipmentTrack, User
 from ..security import current_user
 from ..services import qr, storage
+from ..services.inventory import deduct_for_shipment
 from ..services.orders import (
     ORDER_STATUS,
     SHIP_MODE,
@@ -185,6 +186,7 @@ def depart(sid: int, body: LocIn, user: User = Depends(current_user), db: Sessio
     for o in orders:
         o.status, o.shipped_at = "shipping", now
     track(db, s, "depart", "货物已装车，车辆已出发", body.lat, body.lng)
+    deduct_for_shipment(db, s)
     db.commit()
     return shipment_detail(s, user)
 

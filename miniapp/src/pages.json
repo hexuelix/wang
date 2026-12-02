@@ -18,7 +18,9 @@
     { "path": "pages/driver/entry", "style": { "navigationBarTitleText": "发货单" } },
     { "path": "pages/driver/task", "style": { "navigationBarTitleText": "运输任务", "enablePullDownRefresh": true } },
     { "path": "pages/driver/sign", "style": { "navigationBarTitleText": "签收" } },
-    { "path": "pages/sign/index", "style": { "navigationBarTitleText": "确认收货" } }
+    { "path": "pages/sign/index", "style": { "navigationBarTitleText": "确认收货" } },
+    { "path": "pages/warehouse/index", "style": { "navigationBarTitleText": "仓库扫码", "enablePullDownRefresh": true } },
+    { "path": "pages/warehouse/item", "style": { "navigationBarTitleText": "出入库" } }
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",

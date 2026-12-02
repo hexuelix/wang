@@ -26,7 +26,7 @@ from ..models import (
     Shipment,
     User,
 )
-from ..security import hash_password, staff_user, user_from_query_token
+from ..security import BACKEND_ROLES, hash_password, staff_user, user_from_query_token
 from ..services import qr
 from ..services.orders import (
     ORDER_STATUS,
@@ -584,24 +584,25 @@ def staff_dict(u: User) -> dict:
 
 @router.get("/staff", dependencies=[Depends(admin_only)])
 def staff_list(db: Session = Depends(get_db)):
-    rows = db.scalars(select(User).where(User.role.in_(["staff", "admin"])).order_by(User.id))
+    rows = db.scalars(select(User).where(User.role.in_(BACKEND_ROLES)).order_by(User.id))
     return [staff_dict(u) for u in rows]
 
 
 class StaffIn(BaseModel):
     phone: str
     nickname: str
+    # staff 员工 / admin 管理员 / warehouse 仓管员
     role: str = "staff"
     password: str = ""
     is_active: bool = True
 
 
 def _check_staff(db: Session, body: StaffIn, uid: int | None = None):
-    if body.role not in ("staff", "admin"):
+    if body.role not in BACKEND_ROLES:
         raise HTTPException(400, "角色不正确")
     if not (body.phone.isdigit() and len(body.phone) == 11):
         raise HTTPException(400, "手机号格式不正确")
-    dup = db.scalar(select(User.id).where(User.phone == body.phone, User.role.in_(["staff", "admin"]), User.id != (uid or 0)))
+    dup = db.scalar(select(User.id).where(User.phone == body.phone, User.role.in_(BACKEND_ROLES), User.id != (uid or 0)))
     if dup:
         raise HTTPException(400, "该手机号已是员工账号")
 
@@ -621,7 +622,7 @@ def create_staff(body: StaffIn, _: User = Depends(admin_only), db: Session = Dep
 @router.put("/staff/{uid}")
 def update_staff(uid: int, body: StaffIn, me: User = Depends(admin_only), db: Session = Depends(get_db)):
     u = db.get(User, uid)
-    if not u or u.role not in ("staff", "admin"):
+    if not u or u.role not in BACKEND_ROLES:
         raise HTTPException(404, "员工不存在")
     _check_staff(db, body, uid)
     if u.id == me.id and (body.role != "admin" or not body.is_active):

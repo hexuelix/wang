@@ -17,10 +17,14 @@ seed.main()
 client = TestClient(app)
 
 
-def login(dev_id: str) -> dict:
+def login(dev_id: str, phone: str = "13900000000") -> dict:
+    """模拟微信登录；默认顺带绑定手机号（下单需要），phone 传空则不绑定。"""
     r = client.post("/api/auth/wx-login", json={"dev_openid": dev_id})
     assert r.status_code == 200, r.text
-    return {"Authorization": f"Bearer {r.json()['token']}"}
+    headers = {"Authorization": f"Bearer {r.json()['token']}"}
+    if phone:
+        assert client.post("/api/auth/phone", headers=headers, json={"phone": phone}).status_code == 200
+    return headers
 
 
 def ok(r):
@@ -141,8 +145,13 @@ def test_full_flow():
 
 
 def test_cancel_and_permissions():
-    cust = login("customer-b")
+    # 未绑定手机号不能下单，绑定后可以
+    cust = login("customer-b", phone="")
     addr = ok(client.post("/api/addresses", headers=cust, json={"name": "a", "phone": "13900000009", "detail": "x"}))
+    r = client.post("/api/orders", headers=cust, json={"items": [{"product_id": 1, "qty": 1}], "address_id": addr["id"]})
+    assert r.status_code == 400 and "手机号" in r.json()["detail"]
+    assert client.post("/api/auth/phone", headers=cust, json={"phone": "123"}).status_code == 400
+    ok(client.post("/api/auth/phone", headers=cust, json={"phone": "13900000009"}))
     o = ok(client.post("/api/orders", headers=cust, json={"items": [{"product_id": 1, "qty": 1}],
                                                           "address_id": addr["id"]}))
     assert client.post("/api/orders", headers=cust, json={"items": [{"product_id": 1, "qty": 1}],

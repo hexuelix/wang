@@ -51,13 +51,13 @@
       </view>
     </view>
 
-    <view class="section-title">物流</view>
+    <view class="section-title">物流与仓储</view>
     <view class="group">
       <view class="cell" hover-class="cell-pressed" @tap="scanAny">
         <view class="cell-icon" style="background: #34c759">⌗</view>
         <view class="flex1">
           <view class="cell-title">扫一扫</view>
-          <view class="muted small">司机扫发货单接单 · 收货人扫签收码签字</view>
+          <view class="muted small">司机扫发货单接单 · 收货人扫签收码签字 · 仓管员扫库存码</view>
         </view>
         <view class="chevron" />
       </view>
@@ -65,6 +65,14 @@
         <view class="cell-icon" style="background: #5856d6">🚚</view>
         <text class="cell-title">司机工作台</text>
         <text v-if="user?.is_driver" class="cell-value">{{ user.plate_no }}</text>
+        <view class="chevron" />
+      </view>
+      <view class="cell" hover-class="cell-pressed" @tap="go('/pages/warehouse/index')">
+        <view class="cell-icon" style="background: #a2845e">📦</view>
+        <view class="flex1">
+          <view class="cell-title">仓库扫码</view>
+          <view class="muted small">仓管员扫码出入库 · 原料与成品库存预警</view>
+        </view>
         <view class="chevron" />
       </view>
     </view>

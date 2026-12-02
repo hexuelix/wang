@@ -100,6 +100,9 @@
         {{ submitting ? '提交中…' : '提交订单' }}
       </view>
     </view>
+
+    <phone-bind v-model:show="askPhone" title="请先绑定手机号" desc="下单需要手机号，方便配送联系和订单通知" skip-text="取消"
+                @done="submit" />
   </view>
 </template>
 
@@ -120,6 +123,7 @@ const address = ref(null)
 const remark = ref('')
 const payMethod = ref('wechat')
 const submitting = ref(false)
+const askPhone = ref(false)
 const slots = ['早上 5:00-7:00', '上午 7:00-10:00', '中午 10:00-13:00', '下午 13:00-18:00']
 const slotIndex = ref(0)
 
@@ -173,6 +177,10 @@ function chooseAddress() {
 async function submit() {
   if (submitting.value) return
   if (!address.value) return toast('请先添加收货地址')
+  if (!userStore.user?.phone) {
+    askPhone.value = true
+    return
+  }
   const min = preview.value.min_order_amount
   if (min && preview.value.total < min) return toast(`起订金额 ¥${money(min)}`)
   submitting.value = true

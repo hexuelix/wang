@@ -32,7 +32,7 @@ class User(Base):
     avatar: Mapped[str] = mapped_column(String(255), default="")
     company: Mapped[str] = mapped_column(String(128), default="")
     contact_name: Mapped[str] = mapped_column(String(32), default="")
-    # customer / staff / admin；司机用 is_driver 标记，同一个微信号可以既是客户也是司机
+    # customer / staff / admin / warehouse 仓管员；司机用 is_driver 标记，同一个微信号可以既是客户也是司机
     role: Mapped[str] = mapped_column(String(16), default="customer")
     is_driver: Mapped[bool] = mapped_column(Boolean, default=False)
     driver_name: Mapped[str] = mapped_column(String(32), default="")
@@ -254,3 +254,51 @@ class Payment(Base):
     operator_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
+class StockItem(Base):
+    """库存物品：原料（material）和成品（product）分开管理，成品与商品一一对应。
+
+    每个物品一个二维码（token），贴在货架或包装上，仓管员扫码出入库。
+    数量用浮点数：原料常按公斤计，可能有小数；成品按袋 / 箱计。
+    """
+
+    __tablename__ = "stock_items"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    # material 原料 / product 成品
+    kind: Mapped[str] = mapped_column(String(16), index=True)
+    product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id"), unique=True)
+    name: Mapped[str] = mapped_column(String(64))
+    spec: Mapped[str] = mapped_column(String(64), default="")
+    unit: Mapped[str] = mapped_column(String(16), default="")
+    qty: Mapped[float] = mapped_column(default=0)
+    # 预警下限，库存 ≤ 该值时预警；0 表示不预警
+    safety_qty: Mapped[float] = mapped_column(default=0)
+    token: Mapped[str] = mapped_column(String(24), unique=True, index=True)
+    remark: Mapped[str] = mapped_column(String(255), default="")
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    sort: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+    product: Mapped[Product | None] = relationship()
+
+
+class StockLog(Base):
+    """出入库流水，qty 为变动量（入库为正、出库为负），balance 为变动后的结存。"""
+
+    __tablename__ = "stock_logs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    item_id: Mapped[int] = mapped_column(ForeignKey("stock_items.id"), index=True)
+    # in 入库 / out 出库 / check 盘点 / ship 发货自动扣减
+    type: Mapped[str] = mapped_column(String(16))
+    qty: Mapped[float] = mapped_column()
+    balance: Mapped[float] = mapped_column()
+    remark: Mapped[str] = mapped_column(String(255), default="")
+    operator_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    shipment_id: Mapped[int | None] = mapped_column(ForeignKey("shipments.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now, index=True)
+
+    item: Mapped[StockItem] = relationship()
+    operator: Mapped[User | None] = relationship()

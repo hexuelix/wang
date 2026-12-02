@@ -39,7 +39,7 @@
               <div class="me-avatar">{{ (user?.nickname || '管').slice(0, 1) }}</div>
               <div class="me-text">
                 <div class="me-name">{{ user?.nickname || '管理员' }}</div>
-                <div class="me-role">{{ user?.role === 'admin' ? '管理员' : '员工' }}</div>
+                <div class="me-role">{{ ROLE_TEXT[user?.role] || '员工' }}</div>
               </div>
               <el-icon class="muted"><ArrowDown /></el-icon>
             </div>
@@ -93,17 +93,22 @@ const collapsed = ref(localStorage.getItem('mxw_side_collapsed') === '1')
 const viewKey = ref(0)
 const counts = ref({})
 
-const visibleMenus = computed(() => menus.filter((m) => !m.admin || user.value?.role === 'admin'))
+const visibleMenus = computed(() => menus.filter((m) => m.roles.includes(user.value?.role)))
+const ROLE_TEXT = { admin: '管理员', staff: '员工', warehouse: '仓管员' }
 
 // 侧栏角标：待处理数量
 async function loadCounts() {
-  const d = await get('/admin/dashboard', null, { silent: true }).catch(() => null)
-  if (!d) return
-  const s = d.by_status || {}
+  const isWarehouse = user.value?.role === 'warehouse'
+  const [d, stock] = await Promise.all([
+    isWarehouse ? null : get('/admin/dashboard', null, { silent: true }).catch(() => null),
+    get('/stock/summary', null, { silent: true }).catch(() => null),
+  ])
+  const s = d?.by_status || {}
   counts.value = {
-    orders: (d.reviewing_payments || 0) + (d.refunding || 0),
+    orders: (d?.reviewing_payments || 0) + (d?.refunding || 0),
     production: (s.pending_produce || 0) + (s.producing || 0),
     shipments: s.pending_ship || 0,
+    inventory: stock?.warn_total || 0,
   }
 }
 const badge = (name) => counts.value[name] || 0

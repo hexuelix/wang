@@ -129,6 +129,11 @@
               <div class="todo-text">库存紧张 / 缺货商品</div>
               <el-tag :type="d.low_stock ? 'warning' : 'info'" round>{{ d.low_stock }}</el-tag>
             </div>
+            <div class="todo" @click="$router.push('/inventory')">
+              <div class="todo-icon" style="background: #ffeceb; color: #ff3b30"><el-icon><Warning /></el-icon></div>
+              <div class="todo-text">原料 / 成品库存预警</div>
+              <el-tag :type="stock?.warn_total ? 'danger' : 'info'" round>{{ stock?.warn_total || 0 }}</el-tag>
+            </div>
           </div>
         </div>
       </div>
@@ -164,6 +169,7 @@ import { money, orderStatusType } from '@/utils'
 const router = useRouter()
 const user = auth.user
 const d = ref(null)
+const stock = ref(null)
 const recent = ref([])
 const hover = ref(-1)
 const trendView = ref('图表')
@@ -211,9 +217,14 @@ function go(query) {
 }
 
 onMounted(async () => {
-  const [dash, orders] = await Promise.all([get('/admin/dashboard'), get('/admin/orders', { size: 6 })])
+  const [dash, orders, summary] = await Promise.all([
+    get('/admin/dashboard'),
+    get('/admin/orders', { size: 6 }),
+    get('/stock/summary', null, { silent: true }).catch(() => null),
+  ])
   d.value = dash
   recent.value = orders.items
+  stock.value = summary
 })
 </script>
 

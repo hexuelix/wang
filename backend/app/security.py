@@ -11,6 +11,9 @@ from .config import settings
 from .db import get_db
 from .models import User
 
+# 能登录后台的角色；仓管员只能使用库存相关功能
+BACKEND_ROLES = ("staff", "admin", "warehouse")
+
 
 def create_token(user: User) -> str:
     payload = {
@@ -71,9 +74,16 @@ def staff_user(user: User = Depends(current_user)) -> User:
     return user
 
 
-def user_from_query_token(token: str, db: Session) -> User:
+def warehouse_user(user: User = Depends(current_user)) -> User:
+    """库存相关接口：仓管员、员工、管理员都可以操作。"""
+    if user.role not in BACKEND_ROLES:
+        raise HTTPException(403, "无权限")
+    return user
+
+
+def user_from_query_token(token: str, db: Session, roles: tuple[str, ...] = ("staff", "admin")) -> User:
     """打印页等浏览器直接打开的链接，通过 ?token= 鉴权。"""
     user = _decode(token, db)
-    if not user or user.role not in ("staff", "admin"):
+    if not user or user.role not in roles:
         raise HTTPException(401, "请先登录后台")
     return user

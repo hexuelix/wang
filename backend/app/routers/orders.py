@@ -78,6 +78,8 @@ class CreateIn(BaseModel):
 def create(body: CreateIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     if body.pay_method not in ("wechat", "transfer", "monthly"):
         raise HTTPException(400, "支付方式不正确")
+    if not user.phone:
+        raise HTTPException(400, "请先绑定手机号")
     if body.pay_method == "monthly" and not user.monthly_credit:
         raise HTTPException(400, "您还不是月结客户，请联系业务员开通")
     addr = db.get(Address, body.address_id)

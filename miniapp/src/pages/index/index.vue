@@ -117,11 +117,13 @@
       </view>
       <view class="cart-btn" hover-class="pressed" @tap="checkout">去结算</view>
     </view>
+
+    <phone-bind v-model:show="askPhone" title="授权手机号" desc="享受会员价、接收配送和订单通知" @skip="skipPhone" />
   </view>
 </template>
 
 <script setup>
-import { computed, getCurrentInstance, nextTick, ref } from 'vue'
+import { computed, getCurrentInstance, nextTick, ref, watch } from 'vue'
 import { onLoad, onShow, onShareAppMessage } from '@dcloudio/uni-app'
 import { get } from '@/api/request'
 import { useCartStore } from '@/store/cart'
@@ -229,6 +231,23 @@ function goMine() {
 
 function checkout() {
   uni.navigateTo({ url: '/pages/order/confirm?from=cart' })
+}
+
+// 首次进入提示授权手机号；跳过后 7 天内不再提示（下单时仍需绑定）
+const PHONE_SKIP_KEY = 'phone_prompt_skipped_at'
+const askPhone = ref(false)
+let phoneAsked = false
+watch(
+  () => userStore.user,
+  (u) => {
+    if (!u || u.phone || phoneAsked) return
+    phoneAsked = true
+    if (Date.now() - (uni.getStorageSync(PHONE_SKIP_KEY) || 0) > 7 * 86400000) askPhone.value = true
+  },
+  { immediate: true },
+)
+function skipPhone() {
+  uni.setStorageSync(PHONE_SKIP_KEY, Date.now())
 }
 
 onLoad(load)

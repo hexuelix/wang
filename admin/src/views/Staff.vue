@@ -3,7 +3,7 @@
     <div class="page-head">
       <div>
         <h1 class="page-title">员工账号</h1>
-        <div class="page-sub">员工用手机号 + 密码登录后台；只有管理员可以管理员工账号</div>
+        <div class="page-sub">员工用手机号 + 密码登录后台；仓管员用同一账号在小程序「我的 › 仓库扫码」登录；只有管理员可以管理员工账号</div>
       </div>
       <el-button type="primary" icon="Plus" @click="edit()">新增员工</el-button>
     </div>
@@ -22,7 +22,7 @@
           </template>
         </el-table-column>
         <el-table-column label="角色" width="110">
-          <template #default="{ row }"><el-tag :type="row.role === 'admin' ? 'warning' : 'info'">{{ row.role === 'admin' ? '管理员' : '员工' }}</el-tag></template>
+          <template #default="{ row }"><el-tag :type="ROLES[row.role]?.type">{{ ROLES[row.role]?.label || row.role }}</el-tag></template>
         </el-table-column>
         <el-table-column label="状态" width="90">
           <template #default="{ row }"><el-tag :type="row.is_active ? 'success' : 'info'" size="small">{{ row.is_active ? '正常' : '已停用' }}</el-tag></template>
@@ -43,9 +43,9 @@
         </el-form-item>
         <el-form-item label="角色">
           <el-radio-group v-model="form.role">
-            <el-radio-button value="staff">员工</el-radio-button>
-            <el-radio-button value="admin">管理员</el-radio-button>
+            <el-radio-button v-for="(r, k) in ROLES" :key="k" :value="k">{{ r.label }}</el-radio-button>
           </el-radio-group>
+          <div class="muted small role-tip">{{ ROLES[form.role]?.tip }}</div>
         </el-form-item>
         <el-form-item label="状态"><el-switch v-model="form.is_active" active-text="正常" inactive-text="停用" inline-prompt /></el-form-item>
       </el-form>
@@ -62,6 +62,11 @@ import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { auth, get, post, put } from '@/api'
 
+const ROLES = {
+  staff: { label: '员工', type: 'info', tip: '可使用后台除员工账号外的全部功能' },
+  warehouse: { label: '仓管员', type: 'success', tip: '只能使用仓储库存：后台管理库存，小程序扫码出入库' },
+  admin: { label: '管理员', type: 'warning', tip: '可使用全部功能，包括管理员工账号' },
+}
 const me = auth.user
 const rows = ref([])
 const loading = ref(false)
@@ -98,6 +103,12 @@ onMounted(load)
 <style scoped lang="scss">
 .small {
   font-size: 12px;
+}
+
+.role-tip {
+  width: 100%;
+  margin-top: 4px;
+  line-height: 1.5;
 }
 
 .who {

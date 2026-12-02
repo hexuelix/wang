@@ -113,3 +113,52 @@ export async function upload(filePath, folder = 'misc') {
     })
   })
 }
+
+// ---------- 仓管员：用后台账号（手机号 + 密码）登录，令牌与微信客户身份分开保存 ----------
+
+const STAFF_TOKEN_KEY = 'staff_token'
+const STAFF_USER_KEY = 'staff_user'
+const STAFF_LOGIN_PAGE = '/pages/warehouse/index'
+
+export const staff = {
+  get token() {
+    return uni.getStorageSync(STAFF_TOKEN_KEY)
+  },
+  get user() {
+    return uni.getStorageSync(STAFF_USER_KEY) || null
+  },
+  async login(phone, password) {
+    const data = await raw('POST', '/api/admin/login', { phone, password })
+    uni.setStorageSync(STAFF_TOKEN_KEY, data.token)
+    uni.setStorageSync(STAFF_USER_KEY, data.user)
+    return data.user
+  },
+  logout() {
+    uni.removeStorageSync(STAFF_TOKEN_KEY)
+    uni.removeStorageSync(STAFF_USER_KEY)
+  },
+}
+
+/** 仓管员请求：未登录或登录过期时回到仓库登录页 */
+export async function staffRequest(method, url, data, options = {}) {
+  try {
+    if (!staff.token) throw { status: 401, message: '请先登录仓库账号' }
+    return await raw(method, url, data, staff.token)
+  } catch (e) {
+    if (e.status === 401) {
+      staff.logout()
+      // 登录后回到当前页（例如微信直接扫库存码进来，还没登录）
+      const page = getCurrentPages().slice(-1)[0]
+      if (page && `/${page.route}` !== STAFF_LOGIN_PAGE) {
+        const qs = Object.entries(page.options || {}).map(([k, v]) => `${k}=${v}`).join('&')
+        const next = encodeURIComponent(`/${page.route}${qs ? `?${qs}` : ''}`)
+        uni.redirectTo({ url: `${STAFF_LOGIN_PAGE}?next=${next}` })
+      }
+    }
+    if (!options.silent) uni.showToast({ title: e.message || '请求失败', icon: 'none' })
+    throw e
+  }
+}
+
+export const staffGet = (url, data, options) => staffRequest('GET', url, data, options)
+export const staffPost = (url, data, options) => staffRequest('POST', url, data, options)

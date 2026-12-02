@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     # 小程序页面路径（生成小程序码用）
     DRIVER_ENTRY_PAGE: str = "pages/driver/entry"
     SIGN_PAGE: str = "pages/sign/index"
+    STOCK_PAGE: str = "pages/warehouse/item"
 
     @property
     def wx_enabled(self) -> bool:
