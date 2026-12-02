@@ -104,6 +104,12 @@ def test_full_flow():
     detail = ok(client.get(f"/api/orders/{order['id']}", headers=cust))
     assert detail["status"] == "shipping" and detail["shipment"]["status"] == "in_transit"
     assert detail["shipment"]["driver_name"] == "张师傅"
+    # 30 秒内的再次上报只更新实时位置，不落轨迹点；轨迹末尾接上实时位置
+    ok(client.post(f"/api/driver/shipments/{ship['id']}/location", headers=driver, json={"lat": 31.82, "lng": 117.22}))
+    path = ok(client.get(f"/api/orders/{order['id']}", headers=cust))["shipment"]["path"]
+    assert path == [[31.8, 117.2], [31.81, 117.21], [31.82, 117.22]]
+    assert ok(client.get(f"/api/driver/shipments/{ship['id']}", headers=driver))["path"] == path
+    assert ok(client.get(f"/api/admin/shipments/{ship['id']}", headers=admin))["path"] == path
 
     # 签收方式一：纸质签收单拍照上传
     up = ok(client.post("/api/upload?folder=receipt", headers=driver,

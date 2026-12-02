@@ -48,10 +48,18 @@ def track(db: Session, shipment: Shipment, event: str, text: str, lat=None, lng=
     db.add(ShipmentTrack(shipment_id=shipment.id, event=event, text=text, lat=lat, lng=lng))
 
 
-def shipment_brief(s: Shipment | None) -> dict | None:
+def shipment_path(s: Shipment) -> list[list[float]]:
+    """按时间顺序的轨迹点 [[lat, lng], ...]，末尾接上最新位置，供地图画线。"""
+    path = [[t.lat, t.lng] for t in reversed(s.tracks) if t.lat is not None and t.lng is not None]
+    if s.last_lat is not None and s.last_lng is not None and (not path or path[-1] != [s.last_lat, s.last_lng]):
+        path.append([s.last_lat, s.last_lng])
+    return path
+
+
+def shipment_brief(s: Shipment | None, with_path: bool = False) -> dict | None:
     if not s:
         return None
-    return {
+    d = {
         "id": s.id,
         "shipment_no": s.shipment_no,
         "mode": s.mode,
@@ -73,9 +81,12 @@ def shipment_brief(s: Shipment | None) -> dict | None:
             if t.event != "location"
         ],
     }
+    if with_path:
+        d["path"] = shipment_path(s)
+    return d
 
 
-def order_dict(o: Order, detail: bool = False) -> dict:
+def order_dict(o: Order, detail: bool = False, with_path: bool = False) -> dict:
     d = {
         "id": o.id,
         "order_no": o.order_no,
@@ -118,7 +129,7 @@ def order_dict(o: Order, detail: bool = False) -> dict:
             shipped_at=fmt(o.shipped_at),
             completed_at=fmt(o.completed_at),
             cancelled_at=fmt(o.cancelled_at),
-            shipment=shipment_brief(o.shipment),
+            shipment=shipment_brief(o.shipment, with_path),
             sign={
                 "type": o.sign_type,
                 "photos": o.sign_photos or [],

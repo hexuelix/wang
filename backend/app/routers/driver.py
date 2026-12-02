@@ -3,11 +3,11 @@ from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..db import get_db
-from ..models import Order, Shipment, User
+from ..models import Order, Shipment, ShipmentTrack, User
 from ..security import current_user
 from ..services import qr, storage
 from ..services.orders import (
@@ -65,7 +65,7 @@ def stop_dict(o: Order) -> dict:
 def shipment_detail(s: Shipment, user: User) -> dict:
     orders = [o for o in s.orders if o.status != "cancelled"]
     return {
-        **shipment_brief(s),
+        **shipment_brief(s, with_path=True),
         "remark": s.remark,
         "created_at": fmt(s.created_at),
         "is_mine": s.driver_id == user.id,
@@ -198,8 +198,13 @@ def location(sid: int, body: LocIn, user: User = Depends(current_user), db: Sess
     if s.status == "departed":
         s.status = "in_transit"
         track(db, s, "note", "运输中", body.lat, body.lng)
-    # 轨迹点最多 1 分钟记录一次
-    if not s.last_located_at or now - s.last_located_at > timedelta(minutes=1):
+    # 实时位置每次都更新；轨迹点最多 30 秒记录一次（按上一个轨迹点算，不能按 last_located_at，否则上报频繁时永远不落点）
+    last_point = db.scalar(
+        select(func.max(ShipmentTrack.created_at)).where(
+            ShipmentTrack.shipment_id == s.id, ShipmentTrack.lat.is_not(None)
+        )
+    )
+    if not last_point or now - last_point >= timedelta(seconds=30):
         track(db, s, "location", "", body.lat, body.lng)
     s.last_lat, s.last_lng, s.last_located_at = body.lat, body.lng, now
     db.commit()

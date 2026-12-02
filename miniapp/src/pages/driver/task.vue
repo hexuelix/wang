@@ -13,10 +13,14 @@
       </view>
       <view v-if="moving" class="live">
         <view class="pulse" />
-        <text>运输中 · 位置每分钟自动上报{{ lastReport ? `（${lastReport}）` : '' }}</text>
+        <text>运输中 · 位置自动上报{{ lastReport ? `（${lastReport}）` : '' }}</text>
       </view>
       <view v-if="s.status === 'pending'" class="live">请核对货物，装车完成后点击下方「出发」</view>
       <view v-if="s.status === 'signed'" class="live">全部签收完成，辛苦了！</view>
+    </view>
+
+    <view v-if="s.path.length || mapStops.some((st) => st.lat != null)" class="map-card fade-up">
+      <track-map :path="s.path" :stops="mapStops" :show-location="s.status !== 'signed'" :height="460" />
     </view>
 
     <view class="section-title">配送点</view>
@@ -84,53 +88,34 @@
 
 <script setup>
 import { computed, reactive, ref } from 'vue'
-import { onHide, onLoad, onPullDownRefresh, onShow, onUnload } from '@dcloudio/uni-app'
+import { onLoad, onPullDownRefresh, onShow } from '@dcloudio/uni-app'
 import { get, post } from '@/api/request'
 import { call, confirm, getLocation, openMap, toast } from '@/utils'
+import { lastReport, startTracking } from '@/utils/tracker'
 
 const s = ref(null)
 const expanded = reactive({})
 const departing = ref(false)
-const lastReport = ref('')
 let id = 0
-let timer = null
 
 const moving = computed(() => s.value && ['departed', 'in_transit'].includes(s.value.status))
+const mapStops = computed(() =>
+  s.value.stops.map((st, i) => ({ lat: st.lat, lng: st.lng, label: `${i + 1} ${st.contact_name}`, done: st.status === 'completed' })),
+)
 
 async function load() {
   s.value = await get(`/api/driver/shipments/${id}`)
   uni.setNavigationBarTitle({ title: s.value.status === 'signed' ? '运输完成' : '运输任务' })
 }
 
-async function report() {
-  if (!moving.value) return
-  const loc = await getLocation()
-  if (loc.lat == null) return
-  await post(`/api/driver/shipments/${id}/location`, loc, { silent: true }).catch(() => {})
-  const d = new Date()
-  lastReport.value = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-}
-
-function startReporting() {
-  stopReporting()
-  report()
-  timer = setInterval(report, 60000)
-}
-
-function stopReporting() {
-  clearInterval(timer)
-  timer = null
-}
-
 onLoad((q) => {
   id = q.id
 })
+// 上报与页面解耦：去签收页、切到导航都继续上报，全部签收后自动停止
 onShow(async () => {
   await load()
-  if (moving.value) startReporting()
+  if (moving.value) startTracking(id)
 })
-onHide(stopReporting)
-onUnload(stopReporting)
 onPullDownRefresh(async () => {
   await load().catch(() => {})
   uni.stopPullDownRefresh()
@@ -152,7 +137,7 @@ async function depart() {
     const loc = await getLocation()
     s.value = await post(`/api/driver/shipments/${id}/depart`, loc)
     toast('已出发，一路平安', 'success')
-    startReporting()
+    startTracking(id)
   } finally {
     departing.value = false
   }
@@ -252,6 +237,13 @@ function goSign(st) {
 @keyframes pulse {
   from { transform: scale(0.6); opacity: 1; }
   to { transform: scale(1.8); opacity: 0; }
+}
+
+.map-card {
+  margin: 0 32rpx 8rpx;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.06);
 }
 
 .stop.done {

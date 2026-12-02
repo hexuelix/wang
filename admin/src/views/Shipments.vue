@@ -91,10 +91,19 @@
             <span class="k">最后位置</span>
             <span class="v">
               {{ cur.last_located_at }}
-              <a :href="mapUrl" target="_blank">在地图中查看 ↗</a>
+              <a v-if="!TMAP_KEY" :href="mapUrl" target="_blank">在地图中查看 ↗</a>
             </span>
           </div>
         </div>
+
+        <TrackMap
+          v-if="TMAP_KEY && cur.path && (cur.path.length || mapStops.some((s) => s.lat != null))"
+          :key="cur.id"
+          class="map"
+          :path="cur.path"
+          :driver="driverPos"
+          :stops="mapStops"
+        />
 
         <div class="section-label">配送点（{{ cur.signed_count }}/{{ cur.stop_count }} 已签收）</div>
         <div class="stops">
@@ -139,12 +148,13 @@
 </template>
 
 <script setup>
-import { computed, inject, onMounted, reactive, ref } from 'vue'
+import { computed, inject, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import axios from 'axios'
 import { auth, get, openWithToken, post } from '@/api'
 import OrderDrawer from '@/components/OrderDrawer.vue'
 import ShipmentDialog from '@/components/ShipmentDialog.vue'
+import TrackMap, { TMAP_KEY } from '@/components/TrackMap.vue'
 import { SHIP_STATUS, orderStatusType, shipStatusType } from '@/utils'
 
 const refreshBadges = inject('refreshBadges', () => {})
@@ -163,6 +173,25 @@ const orderId = ref(0)
 const mapUrl = computed(() =>
   cur.value ? `https://uri.amap.com/marker?position=${cur.value.last_lng},${cur.value.last_lat}&name=${encodeURIComponent('司机位置')}&coordinate=gaode` : '',
 )
+const moving = computed(() => cur.value && ['departed', 'in_transit'].includes(cur.value.status))
+const mapStops = computed(() =>
+  cur.value.orders
+    .filter((o) => o.status !== 'cancelled')
+    .map((o, i) => ({ lat: o.lat, lng: o.lng, label: `${i + 1} ${o.contact_name}`, done: o.status === 'completed' })),
+)
+const driverPos = computed(() => {
+  const s = cur.value
+  if (!moving.value || s.last_lat == null) return null
+  return { lat: s.last_lat, lng: s.last_lng, label: `${s.plate_no || s.driver_name} · ${s.last_located_at.slice(11)}` }
+})
+
+// 抽屉打开且运输中时，每 30 秒刷新司机位置
+let timer = null
+watch([drawer, moving], ([open, mv]) => {
+  clearInterval(timer)
+  if (open && mv) timer = setInterval(() => refreshCur().catch(() => {}), 30000)
+})
+onUnmounted(() => clearInterval(timer))
 
 async function load() {
   loading.value = true
@@ -195,6 +224,8 @@ function openDetail(row) {
   cur.value = row
   drawer.value = true
   loadQr(row.id).catch(() => ElMessage.error('小程序码生成失败'))
+  // 列表数据不含轨迹，取一次详情
+  get(`/admin/shipments/${row.id}`).then((d) => cur.value?.id === d.id && (cur.value = d))
 }
 
 async function refreshCur() {
@@ -312,6 +343,10 @@ onMounted(load)
 
 .loc a {
   margin-left: 8px;
+}
+
+.map {
+  margin-top: 12px;
 }
 
 .stops {

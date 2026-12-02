@@ -256,9 +256,9 @@ def create_shipment(body: ShipmentIn, staff: User = Depends(staff_user), db: Ses
     return admin_shipment(s)
 
 
-def admin_shipment(s: Shipment) -> dict:
+def admin_shipment(s: Shipment, with_path: bool = False) -> dict:
     return {
-        **shipment_brief(s),
+        **shipment_brief(s, with_path),
         "token": s.token,
         "freight": s.freight,
         "remark": s.remark,
@@ -288,7 +288,7 @@ def shipment(sid: int, db: Session = Depends(get_db)):
     s = db.get(Shipment, sid)
     if not s:
         raise HTTPException(404, "发货单不存在")
-    return admin_shipment(s)
+    return admin_shipment(s, with_path=True)
 
 
 @router.post("/shipments/{sid}/reset-driver")

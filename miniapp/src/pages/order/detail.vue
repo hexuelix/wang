@@ -33,6 +33,13 @@
     <block v-if="o.shipment">
       <view class="section-title">物流信息</view>
       <view class="group">
+        <track-map
+          v-if="showMap"
+          :path="o.shipment.path"
+          :driver="driverPos"
+          :stops="o.lat != null ? [{ lat: o.lat, lng: o.lng, label: '收货地址', done: o.status === 'completed' }] : []"
+          :height="420"
+        />
         <view class="cell driver">
           <view class="avatar">{{ (o.shipment.driver_name || '司').slice(0, 1) }}</view>
           <view class="flex1">
@@ -193,6 +200,13 @@ const statusDesc = computed(() => {
 })
 const canPay = computed(() => o.value.status === 'pending_pay' && o.value.pay_status === 'unpaid')
 const hasSign = computed(() => o.value.status === 'completed' && o.value.sign.type)
+// 配送中才展示地图；签收后司机继续去下一家，不再展示轨迹
+const showMap = computed(() => o.value.status === 'shipping' && (o.value.shipment.path?.length || o.value.shipment.last_lat != null))
+const driverPos = computed(() => {
+  const s = o.value.shipment
+  if (s.last_lat == null) return null
+  return { lat: s.last_lat, lng: s.last_lng, label: `${s.plate_no || s.driver_name || '司机'} · ${s.last_located_at.slice(11)} 更新` }
+})
 const rejected = computed(() => (o.value.pay_status === 'unpaid' ? o.value.payments.find((p) => p.status === 'rejected') : null))
 
 async function load() {

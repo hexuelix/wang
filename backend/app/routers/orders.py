@@ -144,7 +144,7 @@ def list_orders(
 
 @router.get("/{oid}")
 def detail(oid: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    return order_dict(_own(db, user, oid), detail=True)
+    return order_dict(_own(db, user, oid), detail=True, with_path=True)
 
 
 class EditIn(BaseModel):

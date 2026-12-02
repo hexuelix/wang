@@ -53,8 +53,12 @@
     "lazyCodeLoading": "requiredComponents",
     "requiredPrivateInfos": [
       "getLocation",
-      "chooseLocation"
+      "chooseLocation",
+      "startLocationUpdate",
+      "startLocationUpdateBackground",
+      "onLocationChange"
     ],
+    "requiredBackgroundModes": ["location"],
     "permission": {
       "scope.userLocation": {
         "desc": "用于记录运输位置、方便客户查看配送进度和选择收货地址"

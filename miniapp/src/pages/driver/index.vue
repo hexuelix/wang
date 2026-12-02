@@ -51,6 +51,7 @@ import { ref } from 'vue'
 import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
 import { get } from '@/api/request'
 import { scanAny } from '@/utils/scan'
+import { startTracking } from '@/utils/tracker'
 
 const tabs = [
   { label: '进行中', value: 1 },
@@ -64,6 +65,9 @@ const loaded = ref(false)
 async function load() {
   list.value = await get('/api/driver/shipments', { active: !!tab.value })
   loaded.value = true
+  // 小程序重启后，有运输中的任务就恢复位置上报
+  const moving = tab.value && list.value.find((s) => ['departed', 'in_transit'].includes(s.status))
+  if (moving) startTracking(moving.id)
 }
 
 onShow(load)
