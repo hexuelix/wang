@@ -3,8 +3,8 @@
     <div class="glow g1" />
     <div class="glow g2" />
     <div class="panel fade-in">
-      <div class="logo">馒</div>
-      <h1>馒小皖管理后台</h1>
+      <img class="logo" src="/logo.png" alt="馒小皖" />
+      <h1>馒小皖集团管理后台</h1>
       <p class="muted">订单 · 生产 · 物流 · 客户</p>
       <el-form class="form" size="large" @submit.prevent="submit">
         <el-form-item>
@@ -16,7 +16,7 @@
         <el-button type="primary" class="submit" :loading="loading" native-type="submit">登录</el-button>
       </el-form>
     </div>
-    <div class="foot muted">© 安徽馒小皖食品</div>
+    <div class="foot muted">© 安徽馒小皖食品科技有限公司　服务热线 4001687576　(0556) 588 2199</div>
   </div>
 </template>
 
@@ -91,18 +91,10 @@ async function submit() {
 }
 
 .logo {
-  width: 68px;
-  height: 68px;
-  margin: 0 auto 18px;
-  border-radius: 18px;
-  background: linear-gradient(140deg, #ffb340, #ff9500 60%, #ff7a00);
-  color: #fff;
-  font-size: 36px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 12px 28px rgba(255, 149, 0, 0.35);
+  display: block;
+  width: 116px;
+  margin: 0 auto 14px;
+  filter: drop-shadow(0 10px 18px rgba(255, 149, 0, 0.25));
 }
 
 h1 {

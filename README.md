@@ -98,7 +98,7 @@ npm run build      # 产物在 admin/dist
 3. 已备案的 HTTPS 域名 → `PUBLIC_BASE_URL`、小程序 `BASE_URL`，并在小程序后台配置 request / uploadFile / downloadFile 合法域名
 4. MySQL → `DATABASE_URL=mysql+pymysql://...`；设置 `DEBUG=false` 和随机的 `SECRET_KEY`
 5. 在小程序后台申请「位置信息」接口权限（`getLocation` / `chooseLocation`），并完善用户隐私保护指引
-6. 收款账户信息、客服电话 → `miniapp/src/config.js`
+6. 收款账户信息 → `miniapp/src/config.js`；公司名称、服务热线在 `miniapp/src/config.js` 和 `backend/app/config.py` 各有一份，改动时两处同步
 
 ## 后续计划
 

@@ -72,8 +72,14 @@
     <view class="group">
       <view class="cell" hover-class="cell-pressed" @tap="call(SERVICE_PHONE)">
         <view class="cell-icon" style="background: #34c759">✆</view>
-        <text class="cell-title">联系客服</text>
+        <text class="cell-title">服务热线</text>
         <text class="cell-value">{{ SERVICE_PHONE }}</text>
+        <view class="chevron" />
+      </view>
+      <view class="cell" hover-class="cell-pressed" @tap="call(SERVICE_TEL)">
+        <view class="cell-icon" style="background: #007aff">☎</view>
+        <text class="cell-title">座机电话</text>
+        <text class="cell-value">{{ SERVICE_TEL }}</text>
         <view class="chevron" />
       </view>
     </view>
@@ -93,7 +99,11 @@
       </view>
     </block>
 
-    <view class="version muted small">馒小皖 v1.0.0</view>
+    <view class="version muted small">
+      <image class="brand-logo" src="/static/logo.png" mode="widthFix" />
+      <view>{{ COMPANY_NAME }}</view>
+      <view>馒小皖 v1.0.0</view>
+    </view>
   </view>
 </template>
 
@@ -101,7 +111,7 @@
 import { computed, ref } from 'vue'
 import { onPageScroll, onPullDownRefresh, onShow } from '@dcloudio/uni-app'
 import { post } from '@/api/request'
-import { SERVICE_PHONE } from '@/config'
+import { COMPANY_NAME, SERVICE_PHONE, SERVICE_TEL } from '@/config'
 import { useUserStore } from '@/store/user'
 import { call, confirm } from '@/utils'
 import { scanAny } from '@/utils/scan'
@@ -247,5 +257,12 @@ async function devShip() {
 .version {
   text-align: center;
   padding: 8rpx 0 24rpx;
+  line-height: 1.6;
+}
+
+.brand-logo {
+  width: 120rpx;
+  margin-bottom: 8rpx;
+  opacity: 0.9;
 }
 </style>

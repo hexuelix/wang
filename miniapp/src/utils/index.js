@@ -21,7 +21,8 @@ export function confirm(content, { title = '', confirmText = '确定', danger = 
 }
 
 export function call(phone) {
-  if (phone) uni.makePhoneCall({ phoneNumber: phone, fail: () => {} })
+  // 去掉展示用的括号、空格、横杠，如 (0556) 588 2199 → 05565882199
+  if (phone) uni.makePhoneCall({ phoneNumber: phone.replace(/[^\d+]/g, ''), fail: () => {} })
 }
 
 export function copy(text) {

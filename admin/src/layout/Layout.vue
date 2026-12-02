@@ -2,10 +2,10 @@
   <div class="shell">
     <aside class="side" :class="{ collapsed }">
       <div class="brand">
-        <div class="logo">馒</div>
+        <img class="logo" src="/logo.png" alt="馒小皖" />
         <div v-show="!collapsed" class="brand-text">
           <div class="brand-name">馒小皖</div>
-          <div class="brand-sub">管理后台</div>
+          <div class="brand-sub">集团管理后台</div>
         </div>
       </div>
       <nav class="nav">
@@ -180,18 +180,10 @@ watch(collapsed, (v) => localStorage.setItem('mxw_side_collapsed', v ? '1' : '0'
 }
 
 .logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
-  background: linear-gradient(140deg, #ffb340, #ff9500 60%, #ff7a00);
-  color: #fff;
-  font-size: 22px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 6px 16px rgba(255, 149, 0, 0.35);
+  object-fit: contain;
 }
 
 .brand-name {

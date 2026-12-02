@@ -1,8 +1,10 @@
 """后台管理接口（员工/管理员），对应 admin/ 后台管理网页。"""
+import base64
 import csv
 import html
 import io
 from datetime import date, datetime, timedelta
+from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -11,6 +13,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ..config import settings
 from ..db import get_db
 from ..models import (
     Category,
@@ -42,6 +45,11 @@ from .auth import user_dict
 
 router = APIRouter(prefix="/api/admin", tags=["后台"], dependencies=[Depends(staff_user)])
 public_router = APIRouter(prefix="/api/admin", tags=["后台"])
+
+# 送货单抬头用的公司 logo，内嵌成 data URI，打印页不依赖静态文件路由
+LOGO_URI = "data:image/png;base64," + base64.b64encode(
+    (Path(__file__).resolve().parent.parent / "static" / "logo.png").read_bytes()
+).decode()
 
 
 def admin_only(user: User = Depends(staff_user)) -> User:
@@ -321,8 +329,9 @@ def shipment_print(sid: int, token: str, db: Session = Depends(get_db)):
         )
         pages.append(f"""
         <section class="sheet">
-          <header><div><h1>馒小皖 · 送货单</h1>
-            <p>发货单号 {e(s.shipment_no)}　订单号 {e(o.order_no)}</p></div>
+          <header><div class="brand"><img src="{LOGO_URI}"><div><h1>{e(settings.COMPANY_NAME)} · 送货单</h1>
+            <p>服务热线 {e(settings.SERVICE_PHONE)}　{e(settings.SERVICE_TEL)}</p>
+            <p>发货单号 {e(s.shipment_no)}　订单号 {e(o.order_no)}</p></div></div>
             <figure><img src="{code}"><figcaption>司机微信扫码<br>进入运输</figcaption></figure></header>
           <table class="info"><tr><th>收货人</th><td>{e(o.contact_name)}　{e(o.contact_phone)}</td></tr>
             <tr><th>地址</th><td>{e(o.address)}</td></tr>
@@ -337,7 +346,8 @@ def shipment_print(sid: int, token: str, db: Session = Depends(get_db)):
       body{{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;color:#111}}
       .sheet{{padding:24px 32px;page-break-after:always}}
       header{{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #111}}
-      h1{{margin:0 0 6px;font-size:22px}} p{{margin:0 0 10px;color:#555;font-size:13px}}
+      .brand{{display:flex;align-items:center;gap:14px}} .brand img{{width:72px}}
+      h1{{margin:0 0 6px;font-size:22px}} p{{margin:0 0 6px;color:#555;font-size:13px}}
       figure{{margin:0;text-align:center;font-size:11px}} figure img{{width:110px;height:110px}}
       table{{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}}
       .info th{{width:80px;text-align:left;color:#666;font-weight:normal;padding:4px 0}}
