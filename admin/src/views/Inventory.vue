@@ -76,13 +76,15 @@
         <el-table-column label="状态" width="100" align="center">
           <template #default="{ row }"><el-tag size="small" :type="WARN_TYPE[row.warn]">{{ row.warn_text }}</el-tag></template>
         </el-table-column>
-        <el-table-column label="" width="300" align="right">
+        <el-table-column label="" width="320" align="right" fixed="right">
           <template #default="{ row }">
-            <el-button text type="success" :disabled="!row.is_active" @click="openMove(row, 'in')">入库</el-button>
-            <el-button text type="warning" :disabled="!row.is_active" @click="openMove(row, 'out')">出库</el-button>
-            <el-button text type="primary" :disabled="!row.is_active" @click="openMove(row, 'check')">盘点</el-button>
-            <el-button text @click="filterItem(row)">流水</el-button>
-            <el-button text @click="edit(row)">设置</el-button>
+            <div class="ops">
+              <el-button text type="success" :disabled="!row.is_active" @click="openMove(row, 'in')">入库</el-button>
+              <el-button text type="warning" :disabled="!row.is_active" @click="openMove(row, 'out')">出库</el-button>
+              <el-button text type="primary" :disabled="!row.is_active" @click="openMove(row, 'check')">盘点</el-button>
+              <el-button text @click="filterItem(row)">流水</el-button>
+              <el-button text @click="edit(row)">设置</el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -397,6 +399,17 @@ onMounted(load)
 
 .kind {
   margin-left: 6px;
+}
+
+/* 5 个操作按钮保持一行：去掉按钮之间的默认间距 */
+.ops {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+
+.ops .el-button + .el-button {
+  margin-left: 0;
 }
 
 .unit-after {

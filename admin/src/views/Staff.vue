@@ -28,7 +28,7 @@
           <template #default="{ row }"><el-tag :type="row.is_active ? 'success' : 'info'" size="small">{{ row.is_active ? '正常' : '已停用' }}</el-tag></template>
         </el-table-column>
         <el-table-column prop="created_at" label="创建时间" width="170" />
-        <el-table-column label="" width="80" align="center">
+        <el-table-column label="" width="90" align="center">
           <template #default="{ row }"><el-button text type="primary" @click="edit(row)">编辑</el-button></template>
         </el-table-column>
       </el-table>

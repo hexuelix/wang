@@ -78,7 +78,7 @@
             <div class="muted small ellipsis">{{ row.expected_slot }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="" width="70" align="center">
+        <el-table-column label="" width="90" align="center">
           <template #default="{ row }">
             <el-button text type="primary" @click.stop="openDetail(row.id)">详情</el-button>
           </template>

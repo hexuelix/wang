@@ -42,7 +42,7 @@
         <el-table-column label="状态" width="80" align="center">
           <template #default="{ row }"><el-tag :type="row.is_active ? 'success' : 'info'" size="small">{{ row.is_active ? '正常' : '停用' }}</el-tag></template>
         </el-table-column>
-        <el-table-column label="" width="70" align="center">
+        <el-table-column label="" width="90" align="center">
           <template #default="{ row }"><el-button text type="primary" @click.stop="openEdit(row)">设置</el-button></template>
         </el-table-column>
         <template #empty><el-empty description="暂无客户" /></template>

@@ -68,7 +68,7 @@
               <el-switch :model-value="row.on_sale" @change="(v) => quickSave(row, { on_sale: v })" />
             </template>
           </el-table-column>
-          <el-table-column label="" width="70" align="center">
+          <el-table-column label="" width="90" align="center">
             <template #default="{ row }"><el-button text type="primary" @click="edit(row)">编辑</el-button></template>
           </el-table-column>
           <template #empty><el-empty description="暂无商品" /></template>
