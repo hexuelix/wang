@@ -1,6 +1,6 @@
 <template>
   <view class="home">
-    <ios-header title="馒小皖" :subtitle="today">
+    <ios-header title="馒小皖" :subtitle="today" logo="/static/logo.png">
       <template #right>
         <view class="level-chip" hover-class="pressed" @tap="goMine">
           <text class="crown">♛</text>{{ userStore.levelName }}会员

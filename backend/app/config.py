@@ -10,7 +10,7 @@ class Settings(BaseSettings):
 
     APP_NAME: str = "馒小皖"
     COMPANY_NAME: str = "安徽馒小皖食品科技有限公司"
-    SERVICE_PHONE: str = "400-168-7576"
+    SERVICE_PHONE: str = "4001687576"
     SERVICE_TEL: str = "(0556) 588 2199"
     # 开发模式：允许模拟登录 / 模拟支付，生产环境务必设为 false
     DEBUG: bool = True

@@ -9,6 +9,7 @@
     <view :style="{ height: statusBar + navHeight + 'px' }" />
     <!-- 大标题 -->
     <view class="large" :style="{ opacity: largeOpacity }">
+      <image v-if="logo" class="large-logo" :src="logo" mode="aspectFit" />
       <view class="flex1">
         <view v-if="subtitle" class="subtitle">{{ subtitle }}</view>
         <view class="large-title">{{ title }}</view>
@@ -25,6 +26,7 @@ import { computed } from 'vue'
 const props = defineProps({
   title: String,
   subtitle: String,
+  logo: String,
   scrollTop: { type: Number, default: 0 },
 })
 
@@ -97,6 +99,13 @@ const largeOpacity = computed(() => Math.max(0, 1 - props.scrollTop / 60))
   display: flex;
   align-items: flex-end;
   padding: 8rpx 32rpx 24rpx;
+}
+
+.large-logo {
+  width: 108rpx;
+  height: 112rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
 }
 
 .subtitle {

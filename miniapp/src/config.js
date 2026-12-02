@@ -3,7 +3,7 @@ export const BASE_URL = 'http://127.0.0.1:8000'
 
 export const COMPANY_NAME = '安徽馒小皖食品科技有限公司'
 // 服务热线 / 座机
-export const SERVICE_PHONE = '400-168-7576'
+export const SERVICE_PHONE = '4001687576'
 export const SERVICE_TEL = '(0556) 588 2199'
 
 // 对公转账收款信息（请财务提供后替换）
