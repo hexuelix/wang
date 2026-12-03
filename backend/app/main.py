@@ -10,7 +10,7 @@ from . import models  # noqa: F401  注册模型
 from .config import settings
 from .db import Base, engine, get_db
 from .models import Order, Shipment, User
-from .routers import admin, auth, catalog, driver, inventory, orders
+from .routers import admin, auth, catalog, driver, inventory, orders, screen
 from .security import current_user
 from .services.orders import gen_no, gen_token, track
 
@@ -25,7 +25,8 @@ Path(settings.UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=settings.UPLOAD_DIR), name="uploads")
 
 for r in (auth.router, catalog.router, orders.router, orders.notify_router, driver.router,
-          admin.router, admin.public_router, inventory.router, inventory.public_router):
+          admin.router, admin.public_router, inventory.router, inventory.public_router, screen.router,
+          screen.public_router):
     app.include_router(r)
 
 

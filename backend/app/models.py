@@ -302,3 +302,13 @@ class StockLog(Base):
 
     item: Mapped[StockItem] = relationship()
     operator: Mapped[User | None] = relationship()
+
+
+class Setting(Base):
+    """系统配置（键值），如车间大屏的数据模式、自定义数据、访问密钥。"""
+
+    __tablename__ = "settings"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    value: Mapped[dict] = mapped_column(JSON, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=now, onupdate=now)

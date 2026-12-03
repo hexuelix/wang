@@ -13,6 +13,7 @@ export const menus = [
   { path: '/inventory', name: 'inventory', title: '仓储库存', icon: 'Box', component: () => import('./views/Inventory.vue'), roles: [...STAFF, 'warehouse'] },
   { path: '/customers', name: 'customers', title: '客户管理', icon: 'User', component: () => import('./views/Customers.vue'), roles: STAFF },
   { path: '/levels', name: 'levels', title: '会员等级', icon: 'Medal', component: () => import('./views/Levels.vue'), roles: STAFF },
+  { path: '/screen-settings', name: 'screen-settings', title: '大屏设置', icon: 'Monitor', component: () => import('./views/ScreenSettings.vue'), roles: ['admin'] },
   { path: '/staff', name: 'staff', title: '员工账号', icon: 'Avatar', component: () => import('./views/Staff.vue'), roles: ['admin'] },
 ]
 
@@ -20,6 +21,8 @@ const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     { path: '/login', name: 'login', component: () => import('./views/Login.vue'), meta: { public: true } },
+    // 车间大屏：全屏、不套后台框架，用链接里的 key 鉴权，不需要登录
+    { path: '/screen', name: 'screen', component: () => import('./views/Screen.vue'), meta: { public: true, title: '车间大屏' } },
     {
       path: '/',
       component: Layout,
