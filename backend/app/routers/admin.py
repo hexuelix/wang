@@ -38,6 +38,7 @@ from ..services.orders import (
     gen_token,
     mark_paid,
     order_dict,
+    record_refund,
     shipment_brief,
     track,
 )
@@ -173,11 +174,11 @@ def order_action(oid: int, body: OrderActionIn, staff: User = Depends(staff_user
     if not o:
         raise HTTPException(404, "订单不存在")
     now = datetime.now()
-    pending = next((p for p in o.payments if p.status == "pending"), None)
+    pending = next((p for p in o.payments if p.status == "pending" and p.method == "transfer"), None)
     if body.action == "confirm_payment" and o.pay_status == "reviewing":
         if pending:
             pending.operator_id = staff.id
-        mark_paid(db, o)
+        mark_paid(db, o, method="transfer")
     elif body.action == "reject_payment" and o.pay_status == "reviewing":
         o.pay_status = "unpaid"
         if pending:
@@ -188,6 +189,7 @@ def order_action(oid: int, body: OrderActionIn, staff: User = Depends(staff_user
         o.status, o.produced_at = "pending_ship", now
     elif body.action == "refunded" and o.pay_status == "refunding":
         o.pay_status = "refunded"
+        record_refund(db, o, staff.id, body.remark)
     else:
         raise HTTPException(400, "当前状态不支持该操作")
     db.commit()

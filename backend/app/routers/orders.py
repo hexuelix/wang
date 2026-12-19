@@ -228,7 +228,9 @@ def pay(oid: int, body: PayIn, user: User = Depends(current_user), db: Session =
     if body.method != "wechat":
         raise HTTPException(400, "仅支持微信支付，对公转账请上传凭证")
     o.pay_method = "wechat"
-    db.add(Payment(order_id=o.id, method="wechat", amount=o.total_amount))
+    # 重复点支付复用同一笔待支付记录，避免回调后记成多笔收款
+    if not any(p.status == "pending" and p.method == "wechat" for p in o.payments):
+        db.add(Payment(order_id=o.id, method="wechat", amount=o.total_amount))
     db.commit()
     if settings.wxpay_enabled:
         prepay_id = wxpay.jsapi_prepay(o.order_no, o.total_amount, user.openid, f"馒小皖订单 {o.order_no}")

@@ -74,6 +74,24 @@ def mini_program_pay_params(prepay_id: str) -> dict:
     return {"timeStamp": ts, "nonceStr": nonce, "package": package, "signType": "RSA", "paySign": pay_sign}
 
 
+def _signed_get(url: str) -> httpx.Response:
+    path = url.removeprefix(API)
+    return httpx.get(url, headers={"Authorization": _auth_header("GET", path, ""), "Accept": "application/json"},
+                     timeout=30)
+
+
+def download_trade_bill(bill_date: str) -> str:
+    """下载某天的交易账单（CSV 文本），微信次日 10 点后生成前一天的账单。"""
+    r = _signed_get(f"{API}/v3/bill/tradebill?bill_date={bill_date}&bill_type=ALL")
+    data = r.json()
+    if r.status_code >= 300:
+        raise HTTPException(502, f"获取微信账单失败：{data.get('message')}")
+    f = _signed_get(data["download_url"])
+    if f.status_code >= 300:
+        raise HTTPException(502, "下载微信账单失败")
+    return f.content.decode("utf-8-sig")
+
+
 def decrypt_notify(payload: dict) -> dict:
     """解密支付回调资源。AES-256-GCM 使用 APIv3 密钥，解密成功即说明报文来自微信支付且未被篡改。"""
     res = payload["resource"]

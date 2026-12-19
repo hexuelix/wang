@@ -9,6 +9,7 @@ export const menus = [
   { path: '/orders', name: 'orders', title: '订单管理', icon: 'Tickets', component: () => import('./views/Orders.vue'), roles: STAFF },
   { path: '/production', name: 'production', title: '生产汇总', icon: 'Bowl', component: () => import('./views/Production.vue'), roles: STAFF },
   { path: '/shipments', name: 'shipments', title: '发货管理', icon: 'Van', component: () => import('./views/Shipments.vue'), roles: STAFF },
+  { path: '/finance', name: 'finance', title: '财务对账', icon: 'Wallet', component: () => import('./views/Finance.vue'), roles: STAFF },
   { path: '/products', name: 'products', title: '商品管理', icon: 'Goods', component: () => import('./views/Products.vue'), roles: STAFF },
   { path: '/inventory', name: 'inventory', title: '仓储库存', icon: 'Box', component: () => import('./views/Inventory.vue'), roles: [...STAFF, 'warehouse'] },
   { path: '/customers', name: 'customers', title: '客户管理', icon: 'User', component: () => import('./views/Customers.vue'), roles: STAFF },

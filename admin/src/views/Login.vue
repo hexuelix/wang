@@ -5,7 +5,7 @@
     <div class="panel fade-in">
       <img class="logo" src="/logo.png" alt="馒小皖" />
       <h1>馒小皖集团管理后台</h1>
-      <p class="muted">订单 · 生产 · 物流 · 客户</p>
+      <p class="muted">订单 · 生产 · 物流 · 客户 · 财务</p>
       <el-form class="form" size="large" @submit.prevent="submit">
         <el-form-item>
           <el-input v-model="phone" placeholder="手机号" maxlength="11" prefix-icon="Iphone" clearable />

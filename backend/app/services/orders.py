@@ -6,7 +6,7 @@ from datetime import datetime
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from ..models import Order, Shipment, ShipmentTrack
+from ..models import Order, Payment, Shipment, ShipmentTrack
 
 ORDER_STATUS = {
     "pending_pay": "待支付",
@@ -18,6 +18,8 @@ ORDER_STATUS = {
     "cancelled": "已取消",
 }
 PAY_METHOD = {"wechat": "微信支付", "transfer": "对公转账", "monthly": "月结"}
+# 收款记录的方式：月结订单结算时按实际到账方式记录
+PAYMENT_METHOD = {"wechat": "微信支付", "transfer": "对公转账", "cash": "现金/其他"}
 PAY_STATUS = {
     "unpaid": "未支付",
     "reviewing": "凭证审核中",
@@ -154,17 +156,38 @@ def order_dict(o: Order, detail: bool = False, with_path: bool = False) -> dict:
     return d
 
 
-def mark_paid(db: Session, order: Order, trade_no: str = ""):
+def mark_paid(db: Session, order: Order, trade_no: str = "", method: str = "wechat"):
+    """只把该支付方式最新的一笔待支付记为成功，其余待支付的关闭，避免同一订单重复记收款。"""
     if order.status != "pending_pay":
         return
+    now = datetime.now()
     order.pay_status = "paid"
-    order.paid_at = datetime.now()
+    order.paid_at = now
     order.status = "pending_produce"
+    hit = next((p for p in order.payments if p.status == "pending" and p.method == method), None)
     for p in order.payments:
-        if p.status == "pending":
-            p.status = "success"
+        if p is hit:
+            p.status, p.confirmed_at = "success", now
             p.trade_no = trade_no or p.trade_no
-            p.confirmed_at = datetime.now()
+        elif p.status == "pending":
+            p.status = "closed"
+
+
+def net_paid(order: Order) -> int:
+    """订单实收（收款减退款），单位分。"""
+    return sum(p.amount for p in order.payments if p.status in ("success", "refunded"))
+
+
+def record_refund(db: Session, order: Order, operator_id: int | None, remark: str = ""):
+    """退款记一笔负数流水，原收款记录保持不变，收款报表按日期即可算出净额。"""
+    amount = net_paid(order)
+    if amount <= 0:
+        return
+    paid = next((p for p in order.payments if p.status == "success"), None)
+    now = datetime.now()
+    db.add(Payment(order_id=order.id, method=paid.method if paid else order.pay_method, amount=-amount,
+                   status="refunded", trade_no=paid.trade_no if paid else "", remark=remark[:200],
+                   operator_id=operator_id, created_at=now, confirmed_at=now))
 
 
 def customer_sign(db: Session, order: Order, signature: str, signer_name: str):

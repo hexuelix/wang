@@ -219,7 +219,7 @@ class Order(Base):
     user: Mapped[User] = relationship()
     items: Mapped[list["OrderItem"]] = relationship(cascade="all, delete-orphan")
     shipment: Mapped[Shipment | None] = relationship(back_populates="orders")
-    payments: Mapped[list["Payment"]] = relationship(order_by="Payment.id.desc()")
+    payments: Mapped[list["Payment"]] = relationship(order_by="Payment.id.desc()", back_populates="order")
 
 
 class OrderItem(Base):
@@ -244,16 +244,22 @@ class Payment(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"), index=True)
+    # wechat / transfer 对公转账 / cash 现金或其他（月结结算时）
     method: Mapped[str] = mapped_column(String(16))
+    # 退款记录为负数
     amount: Mapped[int] = mapped_column(Integer)
-    # pending / success / rejected / refunded
+    # pending 待支付 / success 已收款 / rejected 凭证驳回 / closed 未支付已关闭 / refunded 退款
     status: Mapped[str] = mapped_column(String(16), default="pending")
+    # 微信支付订单号 / 银行流水号
     trade_no: Mapped[str] = mapped_column(String(64), default="")
     voucher: Mapped[str] = mapped_column(String(255), default="")
     remark: Mapped[str] = mapped_column(String(255), default="")
     operator_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+    order: Mapped[Order] = relationship(back_populates="payments")
+    operator: Mapped[User | None] = relationship()
 
 
 class StockItem(Base):

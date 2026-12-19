@@ -49,3 +49,31 @@ export function dateStr(d = new Date()) {
   const pad = (n) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
+
+/** 收款记录的方式（月结订单结算时按实际到账方式记录） */
+export const PAYMENT_METHODS = [
+  { value: 'wechat', label: '微信支付' },
+  { value: 'transfer', label: '对公转账' },
+  { value: 'cash', label: '现金/其他' },
+]
+
+/** 日期范围选择器的快捷项：日 / 周 / 月 */
+export const PERIOD_SHORTCUTS = [
+  { text: '今天', value: () => [new Date(), new Date()] },
+  {
+    text: '本周',
+    value: () => {
+      const d = new Date()
+      return [new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)), d]
+    },
+  },
+  { text: '本月', value: () => [new Date(new Date().getFullYear(), new Date().getMonth(), 1), new Date()] },
+  {
+    text: '上月',
+    value: () => {
+      const d = new Date()
+      return [new Date(d.getFullYear(), d.getMonth() - 1, 1), new Date(d.getFullYear(), d.getMonth(), 0)]
+    },
+  },
+  { text: '近 30 天', value: () => [new Date(Date.now() - 29 * 86400000), new Date()] },
+]
